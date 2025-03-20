@@ -1,0 +1,31 @@
+<h1>Confirm Your Booking</h1>
+<% if @flight %>
+  <p>You selected a flight from <%= @flight.departure_airport.code %> to <%= @flight.arrival_airport.code %> for <%= @passengers %> passenger<%= "s" if @passengers.to_i > 1 %>.</p>
+  <p>Departure Time: <%= @flight.start.strftime("%Y-%m-%d %H:%M UTC") %></p>
+  <p>Duration: <%= @flight.duration %> minutes</p>
+<% else %>
+  <p>No flight selected.</p>
+<% end %>
+
+<%= form_with model: @booking, url: bookings_path, method: :post, local: true do |form| %>
+  <%= form.hidden_field :flight_id %>
+  <%= form.hidden_field :num_passengers %>
+
+  <% @booking.passengers.each_with_index do |passenger, index| %>
+    <h3>Passenger <%= index + 1 %></h3>
+    <%= form.fields_for :passengers, passenger do |passenger_form| %>
+      <div>
+        <%= passenger_form.label :name %>
+        <%= passenger_form.text_field :name, class: "form-control" %>
+      </div>
+      <div>
+        <%= passenger_form.label :email %>
+        <%= passenger_form.text_field :email, class: "form-control" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div>
+    <%= form.submit "Submit Booking", class: "btn btn-primary" %>
+  </div>
+<% end %>

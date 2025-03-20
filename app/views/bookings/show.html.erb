@@ -1,0 +1,31 @@
+<h1>Booking Confirmation</h1>
+
+<h2>Flight Details</h2>
+<ul>
+  <li>Flight ID: <%= @booking.flight.id %></li>
+  <li>From: <%= @booking.flight.departure_airport.code %></li>
+  <li>To: <%= @booking.flight.arrival_airport.code %></li>
+  <li>Date: <%= @booking.flight.start.strftime("%Y-%m-%d %H:%M UTC") %></li>
+  <li>Duration: <%= @booking.flight.duration %> minutes</li>
+</ul>
+
+<h2>Passenger Information</h2>
+<table>
+  <thead>
+  <tr>
+    <th>Name</th>
+    <th>Email</th>
+  </tr>
+  </thead>
+  <tbody>
+  <% @booking.passengers.each do |passenger| %>
+    <tr>
+      <td><%= passenger.name %></td>
+      <td><%= passenger.email %></td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+
+<p>Booking for <%= @booking.num_passengers %> passenger<%= "s" if @booking.num_passengers > 1 %> successfully created!</p>
+<%= link_to "Search Another Flight", root_path, class: "btn btn-primary" %>

@@ -1,0 +1,59 @@
+<h1>Flight Search:</h1>
+
+<%= form_with url: flights_path, method: :get, html: { class: "grid grid-cols-5 gap-4" }, local: true do |form| %>
+  <div class="flex flex-col text-center items-center">
+    <%= form.label :departure_code, "Departure Airport" %>
+    <%= form.select :departure_code, options_from_collection_for_select(@airports, :code, :code, params[:departure_code]), { include_blank: "Any" }, class: "form-control" %>
+  </div>
+
+  <div class="flex flex-col text-center items-center">
+    <%= form.label :arrival_code, "Arrival Airport" %>
+    <%= form.select :arrival_code, options_from_collection_for_select(@airports, :code, :code, params[:arrival_code]), { include_blank: "Any" }, class: "form-control" %> </div>
+
+  <div class="flex flex-col text-center items-center">
+    <%= form.label :passengers, "Number of Passengers" %>
+    <%= form.select :passengers, options_for_select((1..4).to_a, params[:passengers] || 1), {}, class: "form-control" %>
+  </div>
+
+  <div class="flex flex-col text-center items-center">
+    <%= form.label :date, "Flight Date" %>
+    <%= form.select :date, options_for_select(@flight_dates.map { |date| [date.strftime("%Y-%m-%d"), date.strftime("%Y%m%d")] }, params[:date]), { include_blank: "Any" }, class: "form-control" %>
+  </div>
+
+  <div>
+    <%= form.submit "Search", class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>
+
+<h2>Search Results:</h2>
+<% if @flights.any? %>
+  <p>Showing flights for <%= @passengers %> passenger<%= "s" if @passengers.to_i > 1 %>:</p>
+  <%= form_with url: new_booking_path, method: :get, local: true do |form| %>
+    <%= form.hidden_field :num_tickets, value: @passengers %>
+  <table class="w-full text-sm text-left rtl:text-right text-gray-100 dark:text-gray-100 mb-6">
+    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-100">
+    <tr>
+      <th scope="col" class="px-6 py-3">Selection</th>
+      <th scope="col" class="px-6 py-3">Departure Airport</th>
+      <th scope="col" class="px-6 py-3">Arrival Airport</th>
+      <th scope="col" class="px-6 py-3">Start Time</th>
+      <th scope="col" class="px-6 py-3">Duration (minutes)</th>
+    </tr>
+    </thead>
+    <tbody >
+    <% @flights.each do |flight| %>
+      <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+        <td class="px-6 py-4"><%= form.radio_button :flight_id, flight.id, required: true %></td>
+        <td class="px-6 py-4"><%= flight.departure_airport.code %></td>
+        <td class="px-6 py-4"><%= flight.arrival_airport.code %></td>
+        <td class="px-6 py-4"><%= flight.start.strftime("%Y-%m-%d %H:%M UTC") %></td>
+        <td class="px-6 py-4"><%= flight.duration %></td>
+      </tr>
+    <% end %>
+    </tbody>
+  </table>
+    <%= form.submit "Choose Flight",  class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer"%>
+  <% end %>
+<% else %>
+  <p>No flights found matching your criteria.</p>
+<% end %>
